@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+logs/
+# 以下由工具/用例生成，报告里已内联关键结果
+reports/matrix.csv
+reports/routes.json
+reports/scan-report.txt
