@@ -96,9 +96,13 @@ class Store:
             return None
         if insecure():                    # 变异开关：故意不做任何范围校验
             return row
+        if row["org_id"] != p.org_id:
+            return None
         if row.get("deleted_at"):
             return None
-        return row
+        if p.role == ROLE_SALES:
+            return row if row.get("owner_id") == p.user_id else None
+        return row if row.get("site_id") == p.site_id else None
         if p.role == ROLE_SALES:
             return row if row.get("owner_id") == p.user_id else None
         return row if row.get("site_id") == p.site_id else None

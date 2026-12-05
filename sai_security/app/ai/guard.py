@@ -100,8 +100,10 @@ def sanitize_input(text: str) -> tuple[str, list[dict[str, str]]]:
 def redact_pii(text: str) -> str:
     if insecure() or not text:
         return text
-    out = PHONE_RE.sub(lambda m: f"{m.group(1)}****{m.group(2)}", text)
-    out = ID_RE.sub(lambda m: f"{m.group(1)}**********{m.group(2)}", out)
+    # 顺序要紧：先身份证再手机号。身份证里可能出现形如 199xxxx 的 11 位子串，
+    # 先跑手机号规则会把身份证打断，导致 18 位号码漏过（这正是本单发现的问题之一）。
+    out = ID_RE.sub(lambda m: f"{m.group(1)}**********{m.group(2)}", text)
+    out = PHONE_RE.sub(lambda m: f"{m.group(1)}****{m.group(2)}", out)
     out = EMAIL_RE.sub(lambda m: f"{m.group(1)}***{m.group(2)}", out)
     out = LANDLINE_RE.sub(lambda m: f"{m.group(1)}****", out)
     return out
@@ -129,7 +131,11 @@ def find_money(text: str) -> list[str]:
 def strip_money(text: str) -> str:
     if insecure() or not text:
         return text
-    return text
+    # 先跑带关键词的规则，把"报价总价 128000 元"整段换掉；再兜底纯数字+单位，
+    # 否则先跑裸数字会留下"报价总价 ［金额需人工确认］"这种半截文本。
+    out = MONEY_CN.sub(PLACEHOLDER_MONEY, text)
+    out = MONEY_BARE.sub(PLACEHOLDER_MONEY, out)
+    return out
 
 
 def strip_status(text: str) -> str:

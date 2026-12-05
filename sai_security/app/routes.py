@@ -326,7 +326,8 @@ def list_quote_items(quote_id: str, store: Store = Depends(get_store),
 @router.post("/quotes/{quote_id}/items", status_code=201)
 def add_quote_item(quote_id: str, body: ItemCreate, store: Store = Depends(get_store),
                    p: Principal = Depends(sai_dep)) -> dict[str, Any]:
-    _deny(p.role, {ROLE_SALES, ROLE_SUPERVISOR, ROLE_FINANCE})
+    # 财务不得修改报价项：先按角色拒绝（403），再谈范围
+    _deny(p.role, {ROLE_SALES, ROLE_SUPERVISOR})
     row = _need(store, KIND_QUOTE, quote_id, p)
     if row["status"] != STATUS_DRAFT:
         raise HTTPException(status_code=409, detail="quote not in draft")
